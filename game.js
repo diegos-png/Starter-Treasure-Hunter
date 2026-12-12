@@ -5,14 +5,19 @@
 
 /* ================= STEP 1: constants and startup ================= */
 // TODO: add the strict mode directive as the very FIRST statement in this file
+"use strict";
 // TODO: declare the constants GRID_SIZE, MAX_HEALTH, TRAP_DAMAGE and FATIGUE_EVERY
 //       (values are listed in the guide)
+const GRID_SIZE = 6 // The board is 6 squares wide and 6 tall
+const MAX_HEALTH = 100 // The highest health a player can have
+const TRAP_DAMAGE = 15 // Health lost on a trap
+const FATIGUE_EVERY = 5 // Every 5th step costs 1 health
 
 // GIVEN: data used by later steps
 const CLASSES = {
   warrior: { health: 100, attack: 12, description: "Sturdy fighter. Health 100, attack 12." },
-  rogue:   { health: 80,  attack: 9,  description: "Quick and careful. Health 80, attack 9." },
-  mage:    { health: 70,  attack: 15, description: "Fragile but powerful. Health 70, attack 15." }
+  rogue: { health: 80, attack: 9, description: "Quick and careful. Health 80, attack 9." },
+  mage: { health: 70, attack: 15, description: "Fragile but powerful. Health 70, attack 15." }
 };
 const TILE_SYMBOLS = { empty: "·", trap: "X", loot: "$", enemy: "E", key: "K", treasure: "T" };
 const LOOT_ITEMS = ["Gem", "Rope", "Healing Herb", "Silver Pouch"];
@@ -39,9 +44,11 @@ const scores = [];
 
 function startUp() {
   // TODO (Step 1): log the loaded message and put the game title in the heading
+  console.log("Game loaded: " + GAME_TITLE)
+  document.getElementById("gameTitle").textContent = GAME_TITLE
 }
 // TODO (Step 1): run startUp when the window finishes loading
-
+window.onload = startUp;
 
 /* ================= STEP 2: stats, operators, types ================= */
 function practiceBasics() {

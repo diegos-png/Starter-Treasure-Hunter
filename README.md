@@ -49,8 +49,8 @@ Short written answers, 1 to 3 sentences each. Answers go under each question.
 
 ## 1. Internal vs. external scripts
 What is one advantage of each? What happened in Step 1 when the internal script block was placed after the external script tag?
-
-Answer:
+Uncaught ReferenceError: GAME_TITLE is not defined
+Answer: HTML loads line by line, when the interal script block was placed below the external script it reads the src = game.js and goes into game.js to begin reading js. Our const of GAME_TITLE doesn't exist yet
 
 ## 2. GET vs. POST
 How does form data travel with each method? What does the form's `action` attribute control, and what is its value in this game? What did `event.preventDefault()` stop? Which method suits a login form, and why? Which of the two is cached and kept in the browser history?
