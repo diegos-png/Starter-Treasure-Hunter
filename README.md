@@ -90,4 +90,4 @@ Answer:
 ## 9. innerHTML, innerText and textContent
 A paragraph contains `<span>Hello <span style="display: none;">World</span></span>` (scratch.html, part D). What does each of the three properties return, and why do they differ?
 
-Answer:
+Answer: The difference is that innerHTML reads the tags while the other two do not show tags.

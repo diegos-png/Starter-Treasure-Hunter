@@ -239,17 +239,17 @@ function placeTiles(grid, type, count) {
   // TODO (Step 5): place "count" tiles of "type" on random "empty" tiles, never at row 0 column 0
   let placed = 0
 
-  while(placed < count){
+  while (placed < count) {
     const r = randomInt(GRID_SIZE)
     const c = randomInt(GRID_SIZE)
-    if(grid[r][c] === "empty" && !(r === 0 && c === 0)){
+    if (grid[r][c] === "empty" && !(r === 0 && c === 0)) {
       grid[r][c] = type
       placed += 1
-      if(type == "treasure"){
+      if (type == "treasure") {
         treasureRow = r
         treasureCol = c
       }
-      if(type == "key"){
+      if (type == "key") {
         keyRow = r
         keyCol = c
       }
@@ -261,21 +261,21 @@ function practiceLoops() {
   // TODO (Step 5): three loop exercises that count down and count by steps (see the guide)
   let line = ""
 
-  for(let i = 10; i > 0; i--){
+  for (let i = 10; i > 0; i--) {
     line += i + " "
   }
   console.log(line.trim())
 
   let total = 0
 
-  for( let i = 2; i <= 20; i+= 2){
+  for (let i = 2; i <= 20; i += 2) {
     total += i
   }
   console.log(total)
 
   let list = []
 
-  for (let i = 100; i > 0; i -= 25){
+  for (let i = 100; i > 0; i -= 25) {
     list.push(i)
   }
   console.log(list)
@@ -284,16 +284,16 @@ function practiceLoops() {
 function buildMap() {
   // TODO (Step 5): build and return the 2D array, then place the tiles
   const grid = []
-  for(let r = 0; r < GRID_SIZE; r++){
+  for (let r = 0; r < GRID_SIZE; r++) {
     const row = []
-    for(let c = 0; c < GRID_SIZE; c++){
+    for (let c = 0; c < GRID_SIZE; c++) {
       row.push("empty")
     }
     grid.push(row)
   }
   placeTiles(grid, "treasure", 1)
   placeTiles(grid, "key", 1)
-  placeTiles(grid,"trap", 6)
+  placeTiles(grid, "trap", 6)
   placeTiles(grid, "loot", 8)
   placeTiles(grid, "enemy", 2)
   return grid;
@@ -310,14 +310,61 @@ function printMap(grid) {
 /* ================= STEP 6: drawing the grid (DOM) ================= */
 function addLog(message) {
   // TODO (Step 6): append a <p> with the message to the element with id log, and also show the message in the element with id lastEvent
+  const p = document.createElement("p")
+  p.textContent = message
+  const log = document.getElementById("log")
+  log.appendChild(p)
+  log.scrollTop = log.scrollHeight
+  document.getElementById("lastEvent").textContent = message
 }
 
 function setBanner(name, className) {
   // TODO (Step 6): fill the element with id banner (the name appears in bold)
+  document.getElementById("banner").innerHTML = "Exploring as <strong>" + name + "</strong> the " + className
 }
 
 function renderGrid() {
   // TODO (Step 6): redraw every cell of the grid
+  const grid = document.getElementById("grid")
+  grid.innerHTML = ""
+  grid.style.gridTemplateColumns = "repeat(" + GRID_SIZE + ", var(--cell))"
+
+    for(let r = 0; r < GRID_SIZE; r++){
+
+    for(let c = 0; c < GRID_SIZE; c++){
+      const cell = document.createElement("div")
+      cell.className = "cell"
+      cell.setAttribute("data-row", r)
+      cell.setAttribute("data-col", c)
+
+      const key = r + "," + c
+
+      if(r === player.row && c === player.col){
+        cell.textContent = "P"
+        cell.classList.add("player")
+      }
+      else if (visited.includes(key)){
+        cell.textContent = TILE_SYMBOLS[map[r][c]]
+        cell.classList.add("revealed")
+        cell.classList.add(map[r][c])
+      }
+      else {
+        cell.textContent = "?"
+      }
+      grid.appendChild(cell)
+
+      cell.onmouseover = function() {
+        document.getElementById("hoverInfo").textContent = "Row " + r + ", Column " + c
+      }
+
+      cell.onmouseout = function () {
+        document.getElementById("hoverInfo").textContent = ""
+      }
+    }
+  }
+
+  console.log("Cells drawn: " + document.getElementsByClassName("cell").length)
+  console.log("Div elements on page: " + document.getElementsByTagName("div").length)
 }
 
 // GIVEN helpers
@@ -439,7 +486,10 @@ function startGame(name, className, bonusGold) {
   document.getElementById("statStarted").textContent = player.getStartLabel()
   map = buildMap();
   printMap(map);
-  // STEP 6: showGameScreen();  setBanner(...);  addLog("The hunt begins!");
+  showGameScreen();  
+  setBanner(name, className)  
+  addLog("The hunt begins!");
+  renderGrid()
   // STEP 4: show player.getStartLabel() in the element with id statStarted
   // STEP 11: applyScreenSize();  renderScores();
   // STEP 9: updateHint();
