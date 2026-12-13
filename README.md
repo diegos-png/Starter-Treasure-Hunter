@@ -55,7 +55,7 @@ Answer: HTML loads line by line, when the interal script block was placed below 
 ## 2. GET vs. POST
 How does form data travel with each method? What does the form's `action` attribute control, and what is its value in this game? What did `event.preventDefault()` stop? Which method suits a login form, and why? Which of the two is cached and kept in the browser history?
 
-Answer:
+Answer: GET data travels in the address. POST travels with the response body. The action attribute controls what the form executes upon submission, the value in this game is #. event.preventDefault() stops the next page from loading instantly. POST is better suited for a login form because it is more secure. GET method is cached and kept in the browser history
 
 ## 3. document.write
 What happened when `document.write` ran after the page had finished loading (see scratch.html)? Why is it avoided in modern code?

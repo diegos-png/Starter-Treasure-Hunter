@@ -46,6 +46,7 @@ function startUp() {
   // TODO (Step 1): log the loaded message and put the game title in the heading
   console.log("Game loaded: " + GAME_TITLE)
   document.getElementById("gameTitle").textContent = GAME_TITLE
+  showClassInfo()
 }
 // TODO (Step 1): run startUp when the window finishes loading
 window.onload = startUp;
@@ -101,25 +102,71 @@ function renderStats(name, health, gold, steps) {
 /* ================= STEP 3: start form ================= */
 function highlightField(field) {
   // TODO (Step 3): give the field a light background color
+  field.style.backgroundColor = "#fff7d6"
 }
 function unhighlightField(field) {
   // TODO (Step 3): remove the background color again
+  field.style.backgroundColor = ""
 }
 function countName() {
   // TODO (Step 3): show "length / 12" in the element with id nameCount
+  const text = document.getElementById("playerName").value
+  document.getElementById("nameCount").textContent = text.length + " / 12"
 }
 function showClassInfo() {
   // TODO (Step 3): show the description of the chosen class in the element with id classInfo
+  const charClass = document.getElementById("playerClass").value
+  document.getElementById("classInfo").textContent = CLASSES[charClass].description
 }
 
 function validateStart(name, bonusText) {
   // TODO (Step 3): return an error message (string), or "" when everything is valid
+  const validateName = name.trim().toLowerCase()
+  const validateBonus = isNaN(parseInt(bonusText, 10))
+  if(validateName === ""){
+    return "Name cannot be blank."
+  }
+  if(validateName === "admin"){
+    return 'The name "admin" is reserved.'
+  }
+  if(validateBonus){
+    return "Bonus gold must be a number."
+  }
+  if(validateBonus < 0 || validateBonus > 100){
+    return "Bonus gold must be between 0 and 100."
+  }
   return "";
 }
 
 function handleStart(event) {
   // TODO (Step 3): stop the default submit, read the three fields, validate,
   //                show the error or call startGame; use try / catch / finally
+  event.preventDefault();
+  try{
+    const nameBox = document.forms["startForm"].elements["playerName"]
+    const nameText = nameBox.value
+    const className = document.getElementById("playerClass").value
+    const bonusText = document.getElementById("bonusGold").value
+    const message = validateStart(nameText, bonusText)
+
+    const formError = document.getElementById("formError")
+    if(message != "") {
+      formError.textContent = message
+      return;
+    }
+    formError.textContent = ""
+    const trimmedName = nameText.trim()
+    nameBox.value = trimmedName
+
+    const bonus = parseInt(bonusText, 10)
+    startGame(trimmedName, className, bonus)
+  }
+  catch(err){
+    formError.textContent = "Something went wrong: " + err.message
+  }
+  finally{
+    console.log("Start form processed")
+  }
 }
 
 
