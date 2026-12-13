@@ -231,20 +231,72 @@ function createPlayer(name, className, bonusGold) {
 /* ================= STEP 5: the map (2D array) ================= */
 function randomInt(max) {
   // TODO (Step 5): return a random whole number from 0 up to max - 1
-  return 0;
+  let int = Math.random() * max
+  return Math.floor(int)
 }
 
 function placeTiles(grid, type, count) {
   // TODO (Step 5): place "count" tiles of "type" on random "empty" tiles, never at row 0 column 0
+  let placed = 0
+
+  while(placed < count){
+    const r = randomInt(GRID_SIZE)
+    const c = randomInt(GRID_SIZE)
+    if(grid[r][c] === "empty" && !(r === 0 && c === 0)){
+      grid[r][c] = type
+      placed += 1
+      if(type == "treasure"){
+        treasureRow = r
+        treasureCol = c
+      }
+      if(type == "key"){
+        keyRow = r
+        keyCol = c
+      }
+    }
+  }
 }
 
 function practiceLoops() {
   // TODO (Step 5): three loop exercises that count down and count by steps (see the guide)
+  let line = ""
+
+  for(let i = 10; i > 0; i--){
+    line += i + " "
+  }
+  console.log(line.trim())
+
+  let total = 0
+
+  for( let i = 2; i <= 20; i+= 2){
+    total += i
+  }
+  console.log(total)
+
+  let list = []
+
+  for (let i = 100; i > 0; i -= 25){
+    list.push(i)
+  }
+  console.log(list)
 }
 
 function buildMap() {
   // TODO (Step 5): build and return the 2D array, then place the tiles
-  return [];
+  const grid = []
+  for(let r = 0; r < GRID_SIZE; r++){
+    const row = []
+    for(let c = 0; c < GRID_SIZE; c++){
+      row.push("empty")
+    }
+    grid.push(row)
+  }
+  placeTiles(grid, "treasure", 1)
+  placeTiles(grid, "key", 1)
+  placeTiles(grid,"trap", 6)
+  placeTiles(grid, "loot", 8)
+  placeTiles(grid, "enemy", 2)
+  return grid;
 }
 
 // GIVEN: prints the map to the console, one row per line
@@ -385,7 +437,8 @@ function startGame(name, className, bonusGold) {
   // Each later step adds lines here, in this order:
   player = createPlayer(name, className, bonusGold);
   document.getElementById("statStarted").textContent = player.getStartLabel()
-  // STEP 5: map = buildMap();  then  printMap(map);
+  map = buildMap();
+  printMap(map);
   // STEP 6: showGameScreen();  setBanner(...);  addLog("The hunt begins!");
   // STEP 4: show player.getStartLabel() in the element with id statStarted
   // STEP 11: applyScreenSize();  renderScores();
