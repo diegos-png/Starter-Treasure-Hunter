@@ -28,7 +28,8 @@
     <!-- STEP 3: event attributes are added to the form and its fields (see the guide) -->
     <form id="startForm" method="get" action="#" onsubmit="handleStart(event)">
       <label for="playerName">Name</label>
-      <input type="text" id="playerName" name="playerName" maxlength="12" onfocus="highlightField(this)" onblur="unhighlightField(this)" onkeyup="countName()">
+      <input type="text" id="playerName" name="playerName" maxlength="12" onfocus="highlightField(this)"
+        onblur="unhighlightField(this)" onkeyup="countName()">
       <span id="nameCount">0 / 12</span>
 
       <label for="playerClass">Class</label>
@@ -40,7 +41,8 @@
       <p id="classInfo"></p>
 
       <label for="bonusGold">Bonus gold (0 to 100)</label>
-      <input type="text" id="bonusGold" name="bonusGold" value="0" onfocus="highlightField(this)" onblur="unhighlightField(this)">
+      <input type="text" id="bonusGold" name="bonusGold" value="0" onfocus="highlightField(this)"
+        onblur="unhighlightField(this)">
 
       <button type="submit">Start the hunt</button>
       <p id="formError" class="error"></p>

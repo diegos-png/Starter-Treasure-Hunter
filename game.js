@@ -121,18 +121,18 @@ function showClassInfo() {
 
 function validateStart(name, bonusText) {
   // TODO (Step 3): return an error message (string), or "" when everything is valid
-  const validateName = name.trim().toLowerCase()
-  const validateBonus = isNaN(parseInt(bonusText, 10))
-  if(validateName === ""){
+  const trimmedName = name.trim().toLowerCase()
+  const bonus = parseInt(bonusText, 10)
+  if (trimmedName === "") {
     return "Name cannot be blank."
   }
-  if(validateName === "admin"){
+  if (trimmedName === "admin") {
     return 'The name "admin" is reserved.'
   }
-  if(validateBonus){
+  if (isNaN(bonus)) {
     return "Bonus gold must be a number."
   }
-  if(validateBonus < 0 || validateBonus > 100){
+  if (bonus < 0 || bonus > 100) {
     return "Bonus gold must be between 0 and 100."
   }
   return "";
@@ -142,15 +142,14 @@ function handleStart(event) {
   // TODO (Step 3): stop the default submit, read the three fields, validate,
   //                show the error or call startGame; use try / catch / finally
   event.preventDefault();
-  try{
+  const formError = document.getElementById("formError")
+  try {
     const nameBox = document.forms["startForm"].elements["playerName"]
     const nameText = nameBox.value
     const className = document.getElementById("playerClass").value
     const bonusText = document.getElementById("bonusGold").value
     const message = validateStart(nameText, bonusText)
-
-    const formError = document.getElementById("formError")
-    if(message != "") {
+    if (message != "") {
       formError.textContent = message
       return;
     }
@@ -161,10 +160,10 @@ function handleStart(event) {
     const bonus = parseInt(bonusText, 10)
     startGame(trimmedName, className, bonus)
   }
-  catch(err){
+  catch (err) {
     formError.textContent = "Something went wrong: " + err.message
   }
-  finally{
+  finally {
     console.log("Start form processed")
   }
 }
@@ -173,6 +172,58 @@ function handleStart(event) {
 /* ================= STEP 4: player object and Date ================= */
 function createPlayer(name, className, bonusGold) {
   // TODO (Step 4): return an object with properties and methods (see the guide)
+  return {
+    name: name,
+    className: className,
+    health: CLASSES[className].health,
+    attack: CLASSES[className].attack,
+    gold: bonusGold,
+    steps: 0,
+    row: 0,
+    col: 0,
+    inventory: [],
+    startTime: new Date(),
+
+    takeDamage: function (amount) {
+      this.health -= amount;
+      if (this.health < 0) {
+        this.health = 0
+      }
+    },
+
+    heal: function (amount) {
+      this.health += amount;
+      if (this.health > MAX_HEALTH) {
+        this.health = MAX_HEALTH
+      }
+    },
+
+    addGold: function (amount) {
+      this.gold += amount
+    },
+
+    isAlive: function () {
+      if (this.health > 0) {
+        return true
+      }
+      return false
+    },
+
+    getStartLabel: function () {
+      const month = this.startTime.getMonth() + 1
+      const day = this.startTime.getDate()
+      const year = this.startTime.getFullYear()
+      const hours = this.startTime.getHours()
+      const minutes = String(this.startTime.getMinutes()).padStart(2, "0")
+
+      return month + "/" + day + "/" + year + " " + hours + ":" + minutes
+    },
+
+    getElapsedSeconds: function () {
+      const ms = new Date() - this.startTime
+      return Math.round(ms / 1000)
+    }
+  }
   return null;
 }
 
@@ -332,7 +383,8 @@ function startGame(name, className, bonusGold) {
   document.getElementById("log").textContent = "";
 
   // Each later step adds lines here, in this order:
-  // STEP 4: player = createPlayer(name, className, bonusGold);
+  player = createPlayer(name, className, bonusGold);
+  document.getElementById("statStarted").textContent = player.getStartLabel()
   // STEP 5: map = buildMap();  then  printMap(map);
   // STEP 6: showGameScreen();  setBanner(...);  addLog("The hunt begins!");
   // STEP 4: show player.getStartLabel() in the element with id statStarted
