@@ -53,11 +53,48 @@ window.onload = startUp;
 /* ================= STEP 2: stats, operators, types ================= */
 function practiceBasics() {
   // TODO (Step 2): operator and type practice (see the guide for the exact list)
+  let value = 10;
+  console.log(value)
+
+  value += 5;
+  console.log(value)
+
+  value -= 3
+  console.log(value)
+
+  value *= 2
+  console.log(value)
+
+  value /= 4
+  console.log(value)
+
+  value %= 4
+  console.log(value)
+
+  value++
+  console.log(value)
+
+  value--
+  console.log(value)
+
+  console.log(typeof ("5"), typeof (5), typeof (true), typeof (null), typeof (undefined))
+
+  console.log(("5" + 3), (Number("5") + 3))
+
+  console.log(parseInt("42px"), parseFloat("3.75abc"), parseInt("abc"), isNaN(parseInt("abc")))
+
+  console.log('She said "go" and left')
+  console.log("It's a trap")
 }
 
 function renderStats(name, health, gold, steps) {
   // TODO (Step 2): write the five formatted stats into the page
   // ids: statName, statHealth, statGold, statSteps, statGoldPerStep
+  document.getElementById("statName").textContent = name
+  document.getElementById("statHealth").textContent = `${health} / ${MAX_HEALTH} (${(health / MAX_HEALTH * 100).toFixed(1)}%)`
+  document.getElementById("statGold").textContent = gold.toLocaleString("en-US")
+  document.getElementById("statSteps").textContent = steps
+  document.getElementById("statGoldPerStep").textContent = steps === 0 ? "0" : (gold / steps).toPrecision(3)
 }
 
 
