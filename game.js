@@ -329,9 +329,9 @@ function renderGrid() {
   grid.innerHTML = ""
   grid.style.gridTemplateColumns = "repeat(" + GRID_SIZE + ", var(--cell))"
 
-    for(let r = 0; r < GRID_SIZE; r++){
+  for (let r = 0; r < GRID_SIZE; r++) {
 
-    for(let c = 0; c < GRID_SIZE; c++){
+    for (let c = 0; c < GRID_SIZE; c++) {
       const cell = document.createElement("div")
       cell.className = "cell"
       cell.setAttribute("data-row", r)
@@ -339,11 +339,11 @@ function renderGrid() {
 
       const key = r + "," + c
 
-      if(r === player.row && c === player.col){
+      if (r === player.row && c === player.col) {
         cell.textContent = "P"
         cell.classList.add("player")
       }
-      else if (visited.includes(key)){
+      else if (visited.includes(key)) {
         cell.textContent = TILE_SYMBOLS[map[r][c]]
         cell.classList.add("revealed")
         cell.classList.add(map[r][c])
@@ -353,7 +353,7 @@ function renderGrid() {
       }
       grid.appendChild(cell)
 
-      cell.onmouseover = function() {
+      cell.onmouseover = function () {
         document.getElementById("hoverInfo").textContent = "Row " + r + ", Column " + c
       }
 
@@ -386,22 +386,91 @@ function renderInventory() {
 /* ================= STEP 7: movement and keyboard ================= */
 function movePlayer(direction) {
   // TODO (Step 7): move the player one tile; return true when moved, false otherwise
-  return false;
+  if (player === null || gameOver) {
+    return false;
+  }
+
+  let newRow = player.row
+  let newCol = player.col
+
+  switch (direction) {
+    case "up":
+      newRow -= 1
+      break;
+    case "down":
+      newRow += 1
+      break;
+    case "left":
+      newCol -= 1
+      break;
+    case "right":
+      newCol += 1
+      break;
+    default:
+      return false;
+  }
+
+  newRow = Math.min(Math.max(newRow, 0), GRID_SIZE - 1)
+  newCol = Math.min(Math.max(newCol, 0), GRID_SIZE - 1)
+
+  if (newRow === player.row && newCol === player.col) {
+    addLog("A wall blocks the way.")
+    return false
+  }
+
+  player.row = newRow
+  player.col = newCol
+  player.steps += 1
+  const key = newRow + "," + newCol
+  const isFirstVisit = !visited.includes(key)
+  if (isFirstVisit) {
+    visited.push(key)
+  }
+  afterMove(isFirstVisit)
+  return true
 }
 
 function handleKey(event) {
   // TODO (Step 7): translate keys into directions and call movePlayer
+  let direction = ""
+  switch (event.key) {
+    case "ArrowUp":
+      direction = "up"
+    case "w":
+      direction = "up"
+      break;
+    case "ArrowDown":
+      direction = "down"
+    case "s":
+      direction = "down"
+      break;
+    case "ArrowLeft":
+      direction = "left"
+    case "a":
+      direction = "left"
+      break;
+    case "ArrowRight":
+      direction = "right"
+    case "d":
+      direction = "right"
+      break;
+  }
+  if(direction != ""){
+    event.preventDefault()
+    movePlayer(direction)
+  }
 }
 // TODO (Step 7): listen for the keydown event on the document
+document.addEventListener("keydown", handleKey)
 
 // GIVEN: runs after every move; each later step enables one more line
 function afterMove(isFirstVisit) {
   let result = "";
   // STEP 8: result = resolveTile(isFirstVisit);
   // STEP 9: updateHint();
-  // STEP 7: renderGrid();
-  // STEP 7: renderStats(player.name, player.health, player.gold, player.steps);
-  // STEP 7: renderInventory();
+  renderGrid();
+  renderStats(player.name, player.health, player.gold, player.steps);
+  renderInventory();
   if (result === "won") {
     setTimeout(function () { endGame(true); }, 100);
   } else if (result === "lost") {
@@ -486,8 +555,8 @@ function startGame(name, className, bonusGold) {
   document.getElementById("statStarted").textContent = player.getStartLabel()
   map = buildMap();
   printMap(map);
-  showGameScreen();  
-  setBanner(name, className)  
+  showGameScreen();
+  setBanner(name, className)
   addLog("The hunt begins!");
   renderGrid()
   // STEP 4: show player.getStartLabel() in the element with id statStarted
