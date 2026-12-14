@@ -224,7 +224,6 @@ function createPlayer(name, className, bonusGold) {
       return Math.round(ms / 1000)
     }
   }
-  return null;
 }
 
 
@@ -467,7 +466,7 @@ document.addEventListener("keydown", handleKey)
 function afterMove(isFirstVisit) {
   let result = "";
   result = resolveTile(isFirstVisit);
-  // STEP 9: updateHint();
+  updateHint();
   renderGrid();
   renderStats(player.name, player.health, player.gold, player.steps);
   renderInventory();
@@ -610,11 +609,13 @@ function resolveTile(isFirstVisit) {
   if (player.steps % FATIGUE_EVERY === 0 && player.isAlive()) {
     player.takeDamage(1)
     addLog("Fatigue: -1 health.")
-
-    if (!player.isAlive()) {
-      return "lost"
-    }
   }
+
+  if (!player.isAlive()) {
+    return "lost"
+  }
+
+
   return "";
 }
 
@@ -622,6 +623,48 @@ function resolveTile(isFirstVisit) {
 /* ================= STEP 9: hot / cold ================= */
 function updateHint() {
   // TODO (Step 9): distance to the next goal (the Key until the Key is carried, then the treasure) and a hot/cold message
+  let targetRow = treasureRow
+  let targetCol = treasureCol
+  let targetName = "the treasure chest"
+
+  if (!hasItem("Key")) {
+    targetRow = keyRow
+    targetCol = keyCol
+    targetName = "the Key"
+  }
+
+  document.getElementById("hintTarget").textContent = "The hint points to " + targetName + "."
+
+  const rowDiff = player.row - targetRow
+  const colDiff = player.col - targetCol
+
+  const distance = Math.sqrt((Math.pow(rowDiff, 2) + Math.pow(colDiff, 2)), 2)
+
+  const movesAway = Math.abs(rowDiff) + Math.abs(colDiff)
+  const rounded = Math.round(distance * 10) / 10
+
+  let word
+  if(distance <= 1.5){
+    word = "Burning hot"
+  }
+  else if (distance <= 3){
+    word = "Warm"
+  }
+  else if (distance <= 4.5){
+    word = "Cool"
+  }
+  else if (distance > 4.5){
+    word = "Cold"
+  }
+
+  bestDistance = Math.min(bestDistance, distance)
+
+  let N = Math.ceil(distance)
+  let M = movesAway
+  let D = rounded
+  document.getElementById("hint").textContent = word + ": about " + N + " tiles away (" + M + " moves, straight line " + D + ")"
+  document.getElementById("bestDistance").textContent = "Closest approach so far: " + bestDistance
+
 }
 
 
@@ -673,8 +716,8 @@ function startGame(name, className, bonusGold) {
   renderGrid()
   // STEP 4: show player.getStartLabel() in the element with id statStarted
   // STEP 11: applyScreenSize();  renderScores();
-  // STEP 9: updateHint();
-  // STEP 6: renderGrid();
+  updateHint();
+  renderGrid();
   renderStats(player.name, player.health, player.gold, player.steps);
   renderInventory();
 }
