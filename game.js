@@ -455,7 +455,7 @@ function handleKey(event) {
       direction = "right"
       break;
   }
-  if(direction != ""){
+  if (direction != "") {
     event.preventDefault()
     movePlayer(direction)
   }
@@ -466,7 +466,7 @@ document.addEventListener("keydown", handleKey)
 // GIVEN: runs after every move; each later step enables one more line
 function afterMove(isFirstVisit) {
   let result = "";
-  // STEP 8: result = resolveTile(isFirstVisit);
+  result = resolveTile(isFirstVisit);
   // STEP 9: updateHint();
   renderGrid();
   renderStats(player.name, player.health, player.gold, player.steps);
@@ -482,27 +482,139 @@ function afterMove(isFirstVisit) {
 /* ================= STEP 8: tile outcomes and inventory ================= */
 function hasItem(name) {
   // TODO (Step 8): true when the inventory holds the item
-  return false;
+  return player.inventory.indexOf(name) !== -1;
 }
 
 function addItem(item) {
   // TODO (Step 8): add an item (rules in the guide)
+  if (player.inventory.length >= 3) {
+    addLog("The pack is full. " + item + " was left behind.")
+    return
+  }
+  if (item === "Rope" || item === "Key") {
+    player.inventory.push(item)
+  }
+  else {
+    player.inventory.unshift(item)
+  }
+
 }
 
 function useFirstItem() {
   // TODO (Step 8): use up the first item (rules in the guide)
+  if (player === null || gameOver === true) {
+    return
+  }
+  const first = player.inventory[0]
+  if (first === undefined) {
+    addLog("Nothing to use.")
+    return
+  }
+  else if (first === "Rope" || first === "Key") {
+    addLog(first + " cannot be used up. It works while carried.")
+    return
+  }
+
+  const item = player.inventory.shift()
+  if (item === "Healing Herb") {
+    player.heal(20)
+    addLog("Healing Herb used: +20 health.")
+  }
+  else if (item === "Gem") {
+    player.addGold(25)
+    addLog("Gem used: +25 gold.")
+  }
+  else {
+    player.addGold(15)
+    addLog(item + " used: +15 gold.")
+  }
+
+  renderStats(player.name, player.health, player.gold, player.steps)
+  renderInventory()
 }
 
 function dropLastItem() {
   // TODO (Step 8)
+  if (player === null || gameOver === true) {
+    return
+  }
+
+  const last = player.inventory[player.inventory.length - 1]
+
+  if (last === undefined) {
+    addLog("Nothing to drop.")
+    return
+  }
+
+  else if (last === "Key") {
+    addLog("The Key is needed to open the chest and cannot be dropped.")
+    return
+  }
+
+  else {
+    player.inventory.pop()
+    addLog(last + " dropped.")
+    renderInventory()
+  }
 }
 
 function sortInventory() {
   // TODO (Step 8)
+  player.inventory.sort()
+  renderInventory()
 }
 
 function resolveTile(isFirstVisit) {
   // TODO (Step 8): handle the tile under the player (trap, loot, enemy, key, treasure); return "won", "lost" or ""
+  const tile = map[player.row][player.col]
+
+  if (tile === "trap" && isFirstVisit) {
+    let damage = TRAP_DAMAGE
+    if (hasItem("Rope") === true) {
+      damage = Math.ceil(TRAP_DAMAGE / 2)
+    }
+    player.takeDamage(damage)
+    addLog("Trap! -" + damage + " health.")
+  }
+  else if (tile === "loot") {
+    let amount = (randomInt(5) + 1) * 10
+    let item = LOOT_ITEMS[randomInt(LOOT_ITEMS.length)]
+    player.addGold(amount)
+    addLog("Loot! +" + amount + " gold and " + item + ".")
+    addItem(item)
+    map[player.row][player.col] = "empty"
+  }
+  else if (tile === "enemy") {
+    startFight()
+  }
+  else if (tile === "key") {
+    if (player.inventory.length >= 3) {
+      const dropped = player.inventory.pop()
+      addLog("The pack was full. " + dropped + " was dropped to make room for the Key.")
+    }
+    addItem("Key")
+    addLog("Key found! It opens the treasure chest.")
+    map[player.row][player.col] = "empty"
+    bestDistance = Infinity
+  }
+  else if (tile === "treasure") {
+    if (hasItem("Key")) {
+      addLog("The Key turns. The treasure chest is open!")
+      return "won"
+    }
+    else {
+      addLog("The treasure chest is locked. Find the Key (K).")
+    }
+  }
+
+  if (player.steps % FATIGUE_EVERY === 0 && player.isAlive()) {
+    player.takeDamage(1)
+    addLog("Fatigue: -1 health.")
+
+    if (!player.isAlive()) {
+      return "lost"
+    }
+  }
   return "";
 }
 
@@ -563,5 +675,6 @@ function startGame(name, className, bonusGold) {
   // STEP 11: applyScreenSize();  renderScores();
   // STEP 9: updateHint();
   // STEP 6: renderGrid();
-  // STEP 7: renderStats(...);  renderInventory();
+  renderStats(player.name, player.health, player.gold, player.steps);
+  renderInventory();
 }
